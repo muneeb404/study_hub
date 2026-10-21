@@ -37,9 +37,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-	'core'
+	'core',
+	'rest_framework',
+	'accounts',
 
-	# 'rest_framework',
     # 'rest_framework_simplejwt',
     # 'corsheaders',
     # 'authentication',
@@ -96,12 +97,15 @@ DATABASES = {
 #     "http://localhost:3000",
 # ]
 
-# # Set up REST Framework to use JWT authentication by default
-# REST_FRAMEWORK = {
-#     'DEFAULT_AUTHENTICATION_CLASSES': (
-#         'rest_framework_simplejwt.authentication.JWTAuthentication',
-#     )
-# }
+# Set up REST Framework to use JWT authentication by default
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}
 
 # # SimpleJWT configuration rules
 # SIMPLE_JWT = {
