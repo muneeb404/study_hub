@@ -11,21 +11,28 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
-# from datetime import timedelta
+import os
+from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
+load_dotenv(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-l&wa%!^y(*dj4m=j#6hlbf8r+vfhudbp)7nfyxhi@0zyx8y)!1'
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "django-insecure-local-development-key")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
 
 
 # Application definition
@@ -37,9 +44,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-	'core',
-	'rest_framework',
-	'accounts',
+    'core',
+    'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
+    'accounts',
 
     # 'rest_framework_simplejwt',
     # 'corsheaders',
@@ -81,16 +89,34 @@ WSGI_APPLICATION = 'studyhub.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'postgres',
-        'USER': 'postgres.jvrtppavmgcxubhogurx',
-        'PASSWORD': 'study_hub_project',
-        'HOST': 'aws-0-ap-northeast-1.pooler.supabase.com',
-        'PORT': '5432'
+supabase_database = os.getenv("DB_NAME") or os.getenv("database")
+supabase_user = os.getenv("DB_USER") or os.getenv("user")
+supabase_password = os.getenv("DB_PASSWORD") or os.getenv("password")
+supabase_host = os.getenv("DB_HOST") or os.getenv("host")
+supabase_port = os.getenv("DB_PORT") or os.getenv("port")
+
+if all((supabase_database, supabase_user, supabase_password, supabase_host, supabase_port)):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": supabase_database,
+            "USER": supabase_user,
+            "PASSWORD": supabase_password,
+            "HOST": supabase_host,
+            "PORT": supabase_port,
+            "OPTIONS": {
+                "sslmode": "require",
+                "connect_timeout": 10,
+            },
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": os.getenv("DB_ENGINE", "django.db.backends.sqlite3"),
+            "NAME": os.getenv("DB_NAME", BASE_DIR / "db.sqlite3"),
+        }
+    }
 
 
 # CORS_ALLOWED_ORIGINS = [
