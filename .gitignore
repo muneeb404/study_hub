@@ -1,4 +1,7 @@
 __pycache__
 *.py[cod]
-
 db.sqlite3
+frontend/node_modules/
+frontend/dist/
+package-lock.json
+project.md
